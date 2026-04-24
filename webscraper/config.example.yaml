@@ -1,0 +1,63 @@
+# webscraper configuration
+# Copy this file to config.yaml and edit. Never commit config.yaml (it's in .gitignore).
+# Secrets go in environment variables, not here.
+
+# --- Output ---
+output:
+  # Path to write JSON Lines output. Relative to where you run the script.
+  file: scraped.jsonl
+  # Overwrite the output file on each run (false = append)
+  overwrite: true
+
+# --- Fetching ---
+fetch:
+  # Maximum simultaneous requests
+  concurrency: 10
+  # Seconds to wait between requests to the same domain (politeness delay)
+  rate_limit_per_domain: 1.0
+  # Request timeout in seconds
+  timeout: 30
+  # Number of retry attempts on transient failures (5xx, network errors)
+  retries: 3
+  # Backoff multiplier between retries (seconds: 1, 2, 4, ...)
+  retry_backoff: 1.0
+  # User-agent string sent with every request
+  user_agent: "claude-toolspace/webscraper 1.0 (https://github.com/Sivolc2/claude-toolspace)"
+  # Optional HTTP proxy URL, e.g. "http://proxy.example.com:8080"
+  http_proxy: null
+  # Max response body size in bytes before truncation (10 MB default)
+  max_body_bytes: 10485760
+  # Renderer: "requests" (default, fast, no JS) or "playwright" (JS rendering, requires install)
+  renderer: requests
+
+# --- Extraction ---
+extract:
+  # Always-on fields: title, meta_description, headings, body_text, links are always extracted.
+  # Add custom CSS selectors here to pull additional fields from each page.
+  # Format: { field_name: "css_selector" }
+  # Example:
+  #   price: ".product-price"
+  #   author: "meta[name='author']"
+  custom_selectors: {}
+  # Strip boilerplate (nav, footer, ads) from body_text using readability heuristics
+  readability_mode: true
+  # Maximum length of body_text in characters (0 = unlimited)
+  max_body_text_chars: 50000
+
+# --- Enrichment ---
+# Set ENRICHMENT_API_KEY env var to enable. Leave endpoint null to disable.
+enrichment:
+  enabled: false
+  # HTTP endpoint that accepts POST {"url": "...", "content": "..."} and returns JSON
+  endpoint: null
+  # Timeout for enrichment calls in seconds
+  timeout: 60
+  # If true, a failed enrichment does not fail the whole record
+  fail_silently: true
+
+# --- Logging ---
+logging:
+  # DEBUG, INFO, WARNING, ERROR
+  level: INFO
+  # "json" for structured logging, "text" for human-readable
+  format: json
